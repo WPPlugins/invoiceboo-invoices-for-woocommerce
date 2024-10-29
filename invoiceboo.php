@@ -8,7 +8,7 @@
  * @wordpress-plugin
  * Plugin Name:       InvoiceBoo - Invoices for WooCommerce
  * Description:       A simple solution for offering an easy, quick, and user-friendly way of providing WooCommerce customers with Invoices
- * Version:           1.0
+ * Version:           1.1
  * Author:            Streamline.lv
  * Author URI:        https://www.invoiceboo.com/
  * Requires at least: 4.0
@@ -24,7 +24,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-if ( !defined( 'INVOICEBOO_VERSION' ) )		define( 'INVOICEBOO_VERSION', '1.0' );
+if ( !defined( 'INVOICEBOO_VERSION' ) )		define( 'INVOICEBOO_VERSION', '1.1' );
 if ( !defined( 'INVOICEBOO_NAME' ) )		define( 'INVOICEBOO_NAME', 'InvoiceBoo' );
 if ( !defined( 'INVOICEBOO_SLUG' ) )		define( 'INVOICEBOO_SLUG', 'invoiceboo' );
 if ( !defined( 'INVOICEBOO_PAGE' ) )		define( 'INVOICEBOO_PAGE', 'https://www.invoiceboo.com/' );

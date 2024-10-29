@@ -3,9 +3,9 @@ Contributors: streamlinestar, nauriskolats
 Donate link: https://www.invoiceboo.com/
 Tags: invoice, woocommerce invoices, woocommerce, pdf, download
 Requires at least: 4.0
-Tested up to: 6.4
+Tested up to: 6.7
 Requires PHP: 7.0
-Stable tag: 1.0
+Stable tag: 1.1
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -115,6 +115,9 @@ Filters
 6. WooCommerce Thank you page with Download Invoice button
 
 == Changelog ==
+
+= 1.1 =
+* Added Japanese and Arabic font options
 
 = 1.0 =
 * Birthday
