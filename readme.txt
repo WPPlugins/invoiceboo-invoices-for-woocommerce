@@ -5,9 +5,9 @@ Tags: invoice, woocommerce invoices, woocommerce, pdf, download
 Requires at least: 4.0
 Tested up to: 6.7
 Requires PHP: 7.0
-Stable tag: 1.1
-License: GPL-2.0+
-License URI: http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Stable tag: 1.2
+License: GPLv3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Easy, quick, and user-friendly way of providing WooCommerce customers with Invoices.
 
@@ -115,6 +115,9 @@ Filters
 6. WooCommerce Thank you page with Download Invoice button
 
 == Changelog ==
+
+= 1.2 =
+* Improved invoice image handling
 
 = 1.1 =
 * Added Japanese and Arabic font options

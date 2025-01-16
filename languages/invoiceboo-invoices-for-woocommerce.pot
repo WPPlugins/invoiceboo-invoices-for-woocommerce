@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: InvoiceBoo - Simple invoices for WooCommerce\n"
-"POT-Creation-Date: 2022-07-31 23:43+0300\n"
+"POT-Creation-Date: 2025-01-16 18:11+0200\n"
 "PO-Revision-Date: 2022-06-17 13:24+0300\n"
 "Last-Translator: Nauris Kolats <nauris@streamline.lv>\n"
 "Language-Team: Nauris Kolats <nauris@streamline.lv>\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
-"X-Generator: Poedit 3.1\n"
+"X-Generator: Poedit 3.1.1\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
 "X-Poedit-WPHeader: invoiceboo.php\n"
@@ -113,51 +113,47 @@ msgstr ""
 msgid "Sunrise"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:964
+#: admin/class-invoiceboo-admin.php:970
 msgid "Product"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:969
+#: admin/class-invoiceboo-admin.php:975
 msgid "Price"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:974
+#: admin/class-invoiceboo-admin.php:980
 msgid "Quantity"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:979
+#: admin/class-invoiceboo-admin.php:985
 msgid "Amount"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1089
+#: admin/class-invoiceboo-admin.php:1095
 msgid "Subtotal:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1093
+#: admin/class-invoiceboo-admin.php:1099
 msgid "Tax:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1097
+#: admin/class-invoiceboo-admin.php:1103
 msgid "Payment method:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1101
+#: admin/class-invoiceboo-admin.php:1107
 msgid "Total:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1149
+#: admin/class-invoiceboo-admin.php:1155
 msgid "Note:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1231
-msgid "Sync failed. Looks like you are not allowed to do this."
+#: admin/class-invoiceboo-admin.php:1237
+msgid "Looks like you are not allowed to do this."
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1234
-msgid "Sync finished"
-msgstr ""
-
-#: admin/class-invoiceboo-admin.php:1325
+#: admin/class-invoiceboo-admin.php:1338
 msgid "Please enable WooCommerce to use InvoiceBoo."
 msgstr ""
 
@@ -231,7 +227,7 @@ msgid "Date"
 msgstr ""
 
 #. Plugin Name of the plugin/theme
-msgid "InvoiceBoo - Simple Invoices for WooCommerce"
+msgid "InvoiceBoo - Invoices for WooCommerce"
 msgstr ""
 
 #. Description of the plugin/theme

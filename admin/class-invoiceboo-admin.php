@@ -923,6 +923,7 @@ class InvoiceBoo_Admin {
 	function get_invoice_logo( $preview = false ) {
 
 		$image_url = $this->get_setting_defaults( 'invoice-logo-url' );
+		$upload_dir = wp_get_upload_dir();
 
 		if( $preview ){
 
@@ -939,11 +940,14 @@ class InvoiceBoo_Admin {
 
 			if( is_array( $image ) ){
 				$image_url = $image[0];
+
+				if( strpos( $image_url, $upload_dir['baseurl'] ) === 0 ){
+					$image_url = str_replace( $upload_dir['baseurl'], $upload_dir['basedir'], $image_url ); //Retrieving local server path to image file
+				}
 			}
 		}
 
 		return $image_url;
-
 	}
 
 	/**
@@ -1230,11 +1234,10 @@ class InvoiceBoo_Admin {
 	function preview_invoice() {
 		
 		if ( check_ajax_referer( 'invoiceboo-preview', 'nonce', false ) == false ) { //If the request does not include our nonce security check, stop executing the function
-			wp_send_json_error( esc_html__( 'Sync failed. Looks like you are not allowed to do this.', 'invoiceboo-invoices-for-woocommerce' ) );
+			wp_send_json_error( esc_html__( 'Looks like you are not allowed to do this.', 'invoiceboo-invoices-for-woocommerce' ) );
 		}
 
-		wp_send_json_success( esc_html__( 'Sync finished', 'invoiceboo-invoices-for-woocommerce' ) );
-
+		wp_send_json_success();
 	}
 
 	/**
