@@ -3,9 +3,9 @@ Contributors: streamlinestar, nauriskolats
 Donate link: https://www.invoiceboo.com/
 Tags: invoice, woocommerce invoices, woocommerce, pdf, download
 Requires at least: 4.0
-Tested up to: 6.7
+Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.2
+Stable tag: 1.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -20,6 +20,8 @@ Easy, quick, and user-friendly way of providing WooCommerce customers with Invoi
 InvoiceBoo allows to keep checkout process short as customers can provide company details (e.g., company name, reg. number, VAT) required for the Invoice after the order has been placed. This not only provides a faster checkout, but also minimizes [cart abandonment](https://www.cartbounty.com/ "Abandoned cart recovery") and can increase sales 🤑.
 
 Once the order is placed and is assigned any of the selected WooCommerce order statuses ("Processing", "Completed", "On Hold" etc.), customer receives a unique link to their Invoice page where they can include additional business details that are required for accounting purposes. From here customers can Print and Download their invoices as PDF documents.
+
+If an order is refunded, a Credit Note will be available for download, ensuring customers can access both the original invoice and the credit note.
 
 This plugin can be especially useful for businesses selling virtual or downloadable products as they do not require shipping options.
 
@@ -93,7 +95,6 @@ Filters
 * invoiceboo_date_format
 * invoiceboo_ordered_product_columns
 * invoiceboo_ordered_products
-* invoiceboo_exclude_payment_method
 * invoiceboo_order_totals
 * invoiceboo_order_note
 * invoiceboo_output_args
@@ -115,6 +116,10 @@ Filters
 6. WooCommerce Thank you page with Download Invoice button
 
 == Changelog ==
+
+= 1.3 =
+* Added automatic Credit Note generation for refunded orders
+* Fixed a missing image issue in invoice download mode
 
 = 1.2 =
 * Improved invoice image handling

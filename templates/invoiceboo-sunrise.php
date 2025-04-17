@@ -9,7 +9,7 @@
  * If a new InvoiceBoo version is released with an updated template file, you
  * may need to replace the old template file with the new one to maintain compatibility.
  *
- * @since      1.0
+ * @since      1.3
  * @package    InvoiceBoo
  * @subpackage InvoiceBoo/templates
  * @author     InvoiceBoo <hello@invoiceboo.com>
@@ -22,7 +22,7 @@ $total_row_count = count( $args['order-totals']) - 1;
 	<div id="invoiceboo-invoice-head">
 		<table width="100%">
 			<tr>
-				<td class="invoiceboo-first-column" valign="top" width="65%">
+				<td class="invoiceboo-first-column" valign="top" width="52%">
 					<?php if( $args['invoice-logo-url'] ):?>
 					<div>
 						<a href="<?php echo esc_url( $args['site-url'] ); ?>" target="_blank"><img id="invoiceboo-logo" style="width: 19em;" src="<?php echo esc_attr( $args['invoice-logo-url'] ); ?>"/></a>
@@ -42,18 +42,26 @@ $total_row_count = count( $args['order-totals']) - 1;
 					<a href="#" class="invoiceboo-open-form">Add / Edit</a>
 					<?php endif; ?>
 				</td>
-				<td class="invoiceboo-second-column" valign="top" width="35%">
+				<td class="invoiceboo-second-column" valign="top" width="48%">
 					<?php if( $args['inside-pdf'] ): ?>
 					<h2 style="font-family: <?php echo esc_attr( $args['title-font'] ); ?>; font-size: 18px; font-weight: normal;"><?php esc_html_e( 'Invoice', 'invoiceboo-invoices-for-woocommerce' ); ?></h2>
 					<?php endif; ?>
 					<table id="invoiceboo-invoice-meta-data">
 						<tr>
 							<td><strong style="font-family: <?php echo esc_attr( $args['title-font'] ); ?>;"><?php esc_html_e( 'Invoice Nr.', 'invoiceboo-invoices-for-woocommerce' ); ?>:</strong></td>
-							<td><?php echo esc_html( $args['invoice-nr'] ); ?></td>
+							<td><?php echo esc_html( $args['invoice-nr'] ); ?>
+								<?php if( $args['credit-note'] ):?>
+									<?php echo ' (' . esc_html__( 'Credit Note', 'invoiceboo-invoices-for-woocommerce' ) . ')'; ?>
+								<?php endif; ?>
+							</td>
 						</tr>
 						<tr>
 							<td><strong style="font-family: <?php echo esc_attr( $args['title-font'] ); ?>;"><?php esc_html_e( 'Date', 'invoiceboo-invoices-for-woocommerce' ); ?>:</strong></td>
 							<td><?php echo esc_html( $args['date-created'] ); ?></td>
+						</tr>
+						<tr>
+							<td><strong style="font-family: <?php echo esc_attr( $args['title-font'] ); ?>;"><?php esc_html_e( 'Payment method', 'invoiceboo-invoices-for-woocommerce' ); ?>:</strong></td>
+							<td><?php echo esc_html( $args['payment-method'] ); ?></td>
 						</tr>
 					</table>
 				</td>

@@ -74,8 +74,13 @@ html{
 	background-color: transparent;
 }
 
-.woocommerce-orders-table .button{
+.woocommerce-orders-table .button,
+.order_details .button{
 	margin-bottom: 2px;
+}
+
+.order_details .button{
+	margin-right: 1%;
 }
 
 #invoiceboo-page .invoiceboo-close-modal{

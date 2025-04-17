@@ -179,9 +179,9 @@ class InvoiceBoo_Admin {
 		$approved_statuses = $this->approved_order_statuses();
 		$order = wc_get_order( $order_id );
 
-		if ( $order ) {
+		if( $order ){
 
-			if ( in_array( $order->get_status(), $approved_statuses ) ) { //If order has approved status
+			if( in_array( $order->get_status(), $approved_statuses ) || $order->get_status() == 'refunded' ){ //If order has approved status or refunded status
 				$allowed = true;
 			}
 		}
@@ -747,6 +747,24 @@ class InvoiceBoo_Admin {
 	}
 
 	/**
+	 * Return payment method used
+	 *
+	 * @since    1.3
+	 * @return   string
+	 * @param    object     $order    		  	  WooCommerce Order object
+	 * @param    boolean    $preview    		  Preview indicator
+	 */
+	function get_payment_method( $order, $preview ) {
+		$method = '-';
+
+		if( !$preview ){
+			$method = $order->get_payment_method_title();
+		}
+
+		return $method;
+	}
+
+	/**
 	 * Retrieve WooCommerce store company details
 	 *
 	 * @since    1.0
@@ -919,8 +937,9 @@ class InvoiceBoo_Admin {
 	 * @since    1.0
 	 * @return   string
 	 * @param    boolean    $preview    		  Preview indicator
+	 * @param    boolean    $inside_pdf    		  If this is coming from PDF document generation
 	 */
-	function get_invoice_logo( $preview = false ) {
+	function get_invoice_logo( $preview = false, $inside_pdf = false ){
 
 		$image_url = $this->get_setting_defaults( 'invoice-logo-url' );
 		$upload_dir = wp_get_upload_dir();
@@ -941,8 +960,11 @@ class InvoiceBoo_Admin {
 			if( is_array( $image ) ){
 				$image_url = $image[0];
 
-				if( strpos( $image_url, $upload_dir['baseurl'] ) === 0 ){
-					$image_url = str_replace( $upload_dir['baseurl'], $upload_dir['basedir'], $image_url ); //Retrieving local server path to image file
+				if( $inside_pdf ){
+
+					if( strpos( $image_url, $upload_dir['baseurl'] ) === 0 ){
+						$image_url = str_replace( $upload_dir['baseurl'], $upload_dir['basedir'], $image_url ); //Retrieving local server path to image file
+					}
 				}
 			}
 		}
@@ -1004,8 +1026,9 @@ class InvoiceBoo_Admin {
 	 * @return   array
 	 * @param    object     $order    		  	  WooCommerce Order object
 	 * @param    boolean    $preview    		  Preview indicator
+	 * @param    string     $type    		  	  Invoice type, e.g., refunded, initial
 	 */
-	function get_ordered_products( $order, $preview = false ) {
+	function get_ordered_products( $order, $preview = false, $type = '' ){
 
 		$rows = array();
 
@@ -1026,13 +1049,28 @@ class InvoiceBoo_Admin {
 					$quantity = '-';
 					$price = '-';
 					$amount = '-';
+					$refunded_quantity = 0;
+                	$refunded_amount = 0;
 
 					if( !$preview ){
 						$product = $item->get_product();
 						$item_name = $item['name'];
 						$quantity = $item->get_quantity();
 						$price = wc_price( $item->get_subtotal() / $quantity, array( 'currency' => $currency ) );
-						$amount = wc_price( $item->get_subtotal(), array( 'currency' => $currency ) );
+						$amount = wc_price( $item->get_subtotal(), array( 'currency' => $currency ) );						
+						$refunded_quantity = $order->get_qty_refunded_for_item( $item->get_id() );
+						$refunded_amount = $order->get_total_refunded_for_item( $item->get_id() );
+
+						if( $refunded_amount && $type == 'refunded' ){
+
+							if( $refunded_quantity ){
+								$quantity = '<del>' . $quantity . '</del> ' . $quantity + $refunded_quantity;
+							}
+
+							if( $refunded_amount ){
+								$amount = '<del>' . $amount . '</del> ' . wc_price( $item->get_subtotal() - $refunded_amount, array( 'currency' => $currency ) );
+							}
+						}
 					}
 
 					$rows[] = apply_filters(
@@ -1086,8 +1124,9 @@ class InvoiceBoo_Admin {
 	 * @return   HTML
 	 * @param    object     $order    		  	  WooCommerce Order object
 	 * @param    boolean    $preview    		  Preview indicator
+	 * @param    string     $type    		  	  Invoice type, e.g., refunded, initial
 	 */
-	function get_order_totals( $order, $preview = false ) {
+	function get_order_totals( $order, $preview = false, $type = '' ) {
 
 		$totals = array();
 		$order_totals = array( //Data used during Invoice preview
@@ -1096,11 +1135,11 @@ class InvoiceBoo_Admin {
 				'value' => '-',
 			),
 			array(
-				'label' => __( 'Tax:', 'invoiceboo-invoices-for-woocommerce' ),
+				'label' => __( 'Shipping:', 'invoiceboo-invoices-for-woocommerce' ),
 				'value' => '-',
 			),
 			array(
-				'label' => __( 'Payment method:', 'invoiceboo-invoices-for-woocommerce' ),
+				'label' => __( 'Tax:', 'invoiceboo-invoices-for-woocommerce' ),
 				'value' => '-',
 			),
 			array(
@@ -1110,10 +1149,55 @@ class InvoiceBoo_Admin {
 		);
 
 		if( !$preview ){
-			$order_totals = $order->get_order_item_totals();
+			$currency = $order->get_currency();
+			$subtotal = wc_price( $order->get_subtotal(), array( 'currency' => $currency ) );
+			$shipping_total = wc_price( $order->get_shipping_total(), array( 'currency' => $currency ) );
+			$tax_total = wc_price( $order->get_total_tax(), array( 'currency' => $currency ) );			
+			$order_total = wc_price( $order->get_total(), array('currency' => $currency ) );
+			$total_refunded = $order->get_total_refunded();
+			$tax_refunded = $order->get_total_tax_refunded();
+			$shipping_refunded = $order->get_total_shipping_refunded();
+			$subtotal_refunded = $total_refunded - $tax_refunded - $shipping_refunded;
 
-			if( apply_filters( 'invoiceboo_exclude_payment_method', false ) ){ //For allowing to exclude payment method if necessary
-				unset( $order_totals['payment_method'] );
+			if( $total_refunded && $type == 'refunded' ){
+				$subtotal = '<del>' . $subtotal . '</del> ' . wc_price( $order->get_subtotal() - $subtotal_refunded, array( 'currency' => $currency ) );
+				$order_total = '<del>' . $order_total . '</del> ' . wc_price( $order->get_total() - $total_refunded, array( 'currency' => $currency ) );
+				$total_refunded = '-' . wc_price( $total_refunded, array( 'currency' => $currency ) );
+
+				if( $tax_refunded ){
+					$tax_total = '<del>' . $tax_total . '</del> ' . wc_price( $order->get_total_tax() - $tax_refunded, array( 'currency' => $currency ) );
+				}
+
+				if( $shipping_refunded ){
+					$shipping_total = '<del>' . $shipping_total . '</del> ' . wc_price( $order->get_shipping_total() - $shipping_refunded, array( 'currency' => $currency ) );
+				}
+			}
+
+			$order_totals = array(
+				'subtotal' => array(
+					'label' => __( 'Subtotal:', 'invoiceboo-invoices-for-woocommerce' ),
+					'value' => $subtotal
+				),
+				'shipping' => array(
+					'label' => __( 'Shipping:', 'invoiceboo-invoices-for-woocommerce' ),
+					'value' => $shipping_total
+				),
+				'tax' => array(
+					'label' => __( 'Tax:', 'invoiceboo-invoices-for-woocommerce' ),
+					'value' => $tax_total
+				),
+				'refund' => array(
+					'label' => __( 'Refund:', 'invoiceboo-invoices-for-woocommerce' ),
+					'value' => $total_refunded
+				),
+				'total' => array(
+					'label' => __( 'Total:', 'invoiceboo-invoices-for-woocommerce' ),
+					'value' => $order_total
+				)
+			);
+
+			if( !$total_refunded || $type != 'refunded' ){
+				unset( $order_totals['refund'] );
 			}
 		}
 
@@ -1127,10 +1211,9 @@ class InvoiceBoo_Admin {
 				),
 				$order
 			);
-
 		}
-		return $totals;
 
+		return $totals;
 	}
 
 	/**
@@ -1172,8 +1255,9 @@ class InvoiceBoo_Admin {
 	 * @param    object     $order    		  	  WooCommerce Order object
 	 * @param    boolean    $preview    		  Preview indicator
 	 * @param    boolean    $inside_pdf    		  If this is coming from PDF document generation
+	 * @param    string     $type    		  	  Invoice type, e.g., refunded, initial
 	 */
-	function get_invoice_data( $order, $preview = false, $inside_pdf = false ) {
+	function get_invoice_data( $order, $preview = false, $inside_pdf = false, $type = '' ) {
 
 		if( !class_exists( 'WooCommerce' ) ) return;
 
@@ -1184,6 +1268,7 @@ class InvoiceBoo_Admin {
 		$mini_size = '16px';
 		$first_column_width = '';
 		$second_column_width = '';
+		$credit_note = false;
 		$order_id = $this->get_setting_defaults( 'order-id' );
 
 		if ( is_object( $order )) {
@@ -1199,11 +1284,15 @@ class InvoiceBoo_Admin {
 			$second_column_width = '35%';
 		}
 
+		if( $type == 'refunded' ){
+			$credit_note = true;
+		}
+
 		$data = array(
 			'company-details' 			=> $this->get_company_details( $preview ),
 			'customer-company-details' 	=> $this->get_customer_company_details( $preview ),
 			'site-url' 					=> get_site_url(),
-			'invoice-logo-url' 			=> $this->get_invoice_logo( $preview ),
+			'invoice-logo-url' 			=> $this->get_invoice_logo( $preview, $inside_pdf ),
 			'main-color' 				=> $this->get_main_color( $preview ),
 			'secondary-color' 			=> $this->get_secondary_color( $preview ),
 			'active-font' 				=> $active_font,
@@ -1211,18 +1300,19 @@ class InvoiceBoo_Admin {
 			'invoice-nr' 				=> $invoice->get_invoice_number( $order, $preview ),
 			'order-nr' 					=> $order_id,
 			'date-created' 				=> $this->get_order_date_created( $order, $preview ),
+			'payment-method' 			=> $this->get_payment_method( $order, $preview ),
 			'order-item-columns' 		=> $this->get_ordered_product_columns(),
-			'order-item-products' 		=> $this->get_ordered_products( $order, $preview ),
-			'order-totals' 				=> $this->get_order_totals( $order, $preview ),
+			'order-item-products' 		=> $this->get_ordered_products( $order, $preview, $type ),
+			'order-totals' 				=> $this->get_order_totals( $order, $preview, $type ),
 			'order-note' 				=> $this->get_order_note( $order, $preview ),
 			'small-font-size' 			=> $small_size,
 			'mini-font-size' 			=> $mini_size,
-			'inside-pdf' 				=> $inside_pdf
+			'inside-pdf' 				=> $inside_pdf,
+			'credit-note' 				=> $credit_note,
 		);
 
 		$args = apply_filters( 'invoiceboo_output_args', $data );
 		return $args;
-
 	}
 
 	/**

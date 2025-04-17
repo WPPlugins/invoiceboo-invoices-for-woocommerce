@@ -21,6 +21,7 @@ class InvoiceBoo_PDF {
 		$public = new InvoiceBoo_Public( INVOICEBOO_SLUG, INVOICEBOO_VERSION );
 		$preview = false;
 		$order = '';
+		$type = 'initial';
 
 		if( !class_exists( 'WooCommerce' ) ) return;
 
@@ -34,12 +35,13 @@ class InvoiceBoo_PDF {
 			$order = $public->check_order();
 
 			if( !$order['status'] ) return; //If order is not valid - exit
-
+			
+			$type = $order['type'];
 			$order = $order['data'];
 
 		}
 
-		echo $this->create_pdf( $order, $preview);
+		echo $this->create_pdf( $order, $preview, $type );
 
 	}
 
@@ -49,14 +51,15 @@ class InvoiceBoo_PDF {
 	 * @since    1.0
 	 * @param    object     $order    		  	  WooCommerce Order object
 	 * @param    boolean    $preview    		  Preview indicator
+	 * @param    string     $type    		  	  Invoice type, e.g., refunded, initial
 	 */
-	function create_pdf( $order, $preview = false ) {
+	function create_pdf( $order, $preview = false, $type = '' ) {
 
 		$admin = new InvoiceBoo_Admin( INVOICEBOO_SLUG, INVOICEBOO_VERSION );
 
 		if( !$admin->invoiceboo_enabled() ) return; //Exit if Invoices have been disabled
 
-		$args = $admin->get_invoice_data( $order, $preview, $inside_pdf = true );
+		$args = $admin->get_invoice_data( $order, $preview, $inside_pdf = true, $type );
 		$pdf = new InvoiceBoo_TCPDF_Container();
 		$pdf->setCreator( INVOICEBOO_NAME );
 		$pdf->setAuthor( INVOICEBOO_NAME );

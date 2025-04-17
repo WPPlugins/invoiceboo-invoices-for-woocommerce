@@ -66,7 +66,7 @@ class InvoiceBoo_Public {
 
 		if( !class_exists( 'WooCommerce' ) ) return;
 
-		if( $this->is_invoiceboo_endpoint() || is_wc_endpoint_url( 'orders' ) ){
+		if( $this->is_invoiceboo_endpoint() || is_wc_endpoint_url( 'orders' ) || is_wc_endpoint_url( 'view-order' ) ){
 			wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/invoiceboo-public.css', array(), $this->version, 'all' );
 		}
 
@@ -192,7 +192,6 @@ class InvoiceBoo_Public {
 	 * @return   HTML
 	 */
 	function display_invoiceboo_page() {
-
 		$admin = new InvoiceBoo_Admin( INVOICEBOO_SLUG, INVOICEBOO_VERSION );
 		$order = '';
 		$order_id = '';
@@ -201,14 +200,15 @@ class InvoiceBoo_Public {
 
 		if( $order_result['status'] ){ //If Order found and Invoice can be displayed
 			$order = $order_result['data'];
+			$type = $order_result['type'];
 			$order_id = $order->get_id();
-			$content = $this->get_invoice_content( $order );
+			$content = $this->get_invoice_content( $order, $type );
 			add_action( 'invoiceboo_page_header', array( $this, 'output_invoiceboo_form' ) );
 		}
 
 		$args = array(
 			'order-id' 			=> $order_id,
-			'invoice-content' 	=> $content
+			'invoice-content' 	=> $content,
 		);
 
 		return $admin->get_template( 'invoiceboo-page.php', $args );
@@ -221,8 +221,9 @@ class InvoiceBoo_Public {
 	 * @since    1.0
 	 * @return   HTML
 	 * @param    object     $order    		  	  WooCommerce Order object
+	 * @param    string     $type    		  	  Invoice type, e.g., refunded, initial
 	 */
-	function get_invoice_content( $order ) {
+	function get_invoice_content( $order, $type = '' ) {
 		
 		if( !$order ) return;
 
@@ -230,7 +231,7 @@ class InvoiceBoo_Public {
 		$invoice = new InvoiceBoo_Invoice();
 		$invoice_nr = $invoice->get_invoice_number( $order, $preview = false );
 		$order_date = $admin->get_order_date_created( $order, $preview = false );
-		$args = $admin->get_invoice_data( $order, $preview = false );
+		$args = $admin->get_invoice_data( $order, $preview = false, $inside_pdf = false, $type );
 
 		ob_start(); 
 		echo $admin->get_template( 'invoiceboo-'. $admin->get_active_template_name( $preview = false ) .'.php', $args ); 
@@ -312,6 +313,8 @@ class InvoiceBoo_Public {
 
 	/**
 	 * Add Invoice download button to My Account > Orders page
+	 * If multiple refunds have been issued, only one Credit note invoice will be presented including all refunds
+	 * In the future might need to add a more detailed Credit notes for each refund sepparately
 	 *
 	 * @since    1.0
 	 * @return   array
@@ -329,13 +332,22 @@ class InvoiceBoo_Public {
 
 			if( $order ){
 				$order_id = $order->get_id();
+				$refunds = $order->get_refunds();
+				$refund_count = count( $refunds );
 
 				if( $invoice->invoice_exists( $order_id ) ){
 
 					if( $admin->can_download_invoice( $order_id ) ){
 						$actions['invoice-id'] = array(
-							'url' 		=> $this->get_invoice_url( $order_id ),
+							'url' 		=> $this->get_invoice_url( $order_id, $initial = true, $refund_count ),
 							'name' 		=> __( 'Invoice', 'invoiceboo-invoices-for-woocommerce' )
+						);
+					}
+
+					if( $refund_count ){
+						$actions['credit-note'] = array(
+							'url' 		=> $this->get_invoice_url( $order_id, $initial = false, $refund_count ),
+							'name' 		=> __( 'Credit Note', 'invoiceboo-invoices-for-woocommerce' )
 						);
 					}
 				}
@@ -388,16 +400,24 @@ class InvoiceBoo_Public {
 
 		$admin = new InvoiceBoo_Admin( INVOICEBOO_SLUG, INVOICEBOO_VERSION );
 		$invoice = new InvoiceBoo_Invoice();
+		$initial = true;
+		$refund_count = 0;
 
 		if( $admin->invoiceboo_enabled( $ignore_admin = true ) ){ //Not displaying download link in case Invoices have been disabled
 
 			$order_id = $order->get_id();
+			$refunds = $order->get_refunds();
+			$refund_count = count( $refunds );
 			$invoice->new_invoice( $order_id );
+
+			if( $refund_count ){
+				$initial = false;
+			}
 
 			if( !$invoice->invoice_exists( $order_id ) ) return; //Exit if Invoice does not exist
 
 			if( $admin->can_download_invoice( $order_id ) ){
-				$invoice_order_url = $this->get_invoice_url( $order_id );
+				$invoice_order_url = $this->get_invoice_url( $order_id, $initial, $refund_count );
 				
 				if ( $plain_text === false ) {
 					echo '<h2>' . __( 'Download Invoice', 'invoiceboo-invoices-for-woocommerce' ) . '</h2>';
@@ -412,7 +432,6 @@ class InvoiceBoo_Public {
 				}
 			}
 		}
-
 	}
 
 	/**
@@ -420,20 +439,26 @@ class InvoiceBoo_Public {
 	 *
 	 * @since    1.0
 	 * @return   array
-	 * @param    integer     $order_id    		  	  WooCommerce Order number
+	 * @param    integer     $order_id    		  	WooCommerce Order number
+	 * @param    boolean     $initial    	  		If this is the initial invoice or not (before it has been fully refunded)
+	 * @param    integer     $refund_count    		Total refunds issued for the order
 	 */
-	function get_invoice_url( $order_id = NULL ) {
-
+	function get_invoice_url( $order_id = NULL, $initial = true, $refund_count = 0 ) {
 		$invoice = new InvoiceBoo_Invoice();
 
-		return add_query_arg(
-			array(
-				'invoice-id' 	=> $order_id,
-				'hash' 			=> $invoice->get_invoice_hash( $order_id )
-			),
-			$this->get_invoiceboo_endpoint_url()
+		$args = array(
+			'invoice-id' 	=> $order_id,
+			'hash' 			=> $invoice->get_invoice_hash( $order_id )
 		);
 
+		if( $initial && $refund_count ){
+			$args['type'] = 'initial';
+
+		}elseif( $refund_count ){
+			$args['type'] = 'refunded';
+		}
+
+		return add_query_arg( $args, $this->get_invoiceboo_endpoint_url() );
 	}
 
 	/**
@@ -444,9 +469,9 @@ class InvoiceBoo_Public {
 	 * @return   array
 	 */
 	function check_order(){
-
 		$result['status'] = false;
 		$result['data'] = '';
+		$result['type'] = '';
 		$invoice = new InvoiceBoo_Invoice();
 
 		if( isset( $_GET[ 'invoice-id' ] ) && isset( $_GET[ 'hash' ] ) ){
@@ -457,6 +482,10 @@ class InvoiceBoo_Public {
 			if( $invoice->get_invoice_hash( $order_id ) == $hash ){ //If Invoice hashes match - continue
 
 				if( !empty( $order ) ){ //Continue if order found
+
+					if( isset( $_GET[ 'type' ] ) ){
+						$result['type'] = $_GET['type'];
+					}
 
 					if( apply_filters( 'invoiceboo_authorization_required', false ) ){ //If user authorization enabled
 						

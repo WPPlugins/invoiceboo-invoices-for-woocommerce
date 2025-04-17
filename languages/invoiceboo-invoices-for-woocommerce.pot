@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: InvoiceBoo - Simple invoices for WooCommerce\n"
-"POT-Creation-Date: 2025-01-16 18:11+0200\n"
+"POT-Creation-Date: 2025-03-27 10:45+0200\n"
 "PO-Revision-Date: 2022-06-17 13:24+0300\n"
 "Last-Translator: Nauris Kolats <nauris@streamline.lv>\n"
 "Language-Team: Nauris Kolats <nauris@streamline.lv>\n"
@@ -101,7 +101,7 @@ msgstr ""
 msgid "Recommended dimensions:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:619 public/class-invoiceboo-public.php:289
+#: admin/class-invoiceboo-admin.php:619 public/class-invoiceboo-public.php:290
 msgid "Save"
 msgstr ""
 
@@ -113,100 +113,108 @@ msgstr ""
 msgid "Sunrise"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:970
+#: admin/class-invoiceboo-admin.php:992
 msgid "Product"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:975
+#: admin/class-invoiceboo-admin.php:997
 msgid "Price"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:980
+#: admin/class-invoiceboo-admin.php:1002
 msgid "Quantity"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:985
+#: admin/class-invoiceboo-admin.php:1007
 msgid "Amount"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1095
+#: admin/class-invoiceboo-admin.php:1134 admin/class-invoiceboo-admin.php:1178
 msgid "Subtotal:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1099
+#: admin/class-invoiceboo-admin.php:1138 admin/class-invoiceboo-admin.php:1182
+msgid "Shipping:"
+msgstr ""
+
+#: admin/class-invoiceboo-admin.php:1142 admin/class-invoiceboo-admin.php:1186
 msgid "Tax:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1103
-msgid "Payment method:"
-msgstr ""
-
-#: admin/class-invoiceboo-admin.php:1107
+#: admin/class-invoiceboo-admin.php:1146 admin/class-invoiceboo-admin.php:1194
 msgid "Total:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1155
+#: admin/class-invoiceboo-admin.php:1190
+msgid "Refund:"
+msgstr ""
+
+#: admin/class-invoiceboo-admin.php:1238
 msgid "Note:"
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1237
+#: admin/class-invoiceboo-admin.php:1327
 msgid "Looks like you are not allowed to do this."
 msgstr ""
 
-#: admin/class-invoiceboo-admin.php:1338
+#: admin/class-invoiceboo-admin.php:1428
 msgid "Please enable WooCommerce to use InvoiceBoo."
 msgstr ""
 
-#: includes/class-invoiceboo-pdf.php:64 public/class-invoiceboo-public.php:253
-#: public/class-invoiceboo-public.php:338 templates/invoiceboo-sunrise.php:47
+#: includes/class-invoiceboo-pdf.php:67 public/class-invoiceboo-public.php:254
+#: public/class-invoiceboo-public.php:343 templates/invoiceboo-sunrise.php:47
 msgid "Invoice"
 msgstr ""
 
-#: public/class-invoiceboo-public.php:254
+#: public/class-invoiceboo-public.php:255
 msgid ""
 "It seems that the Order does not exist, or you do not have permission to "
 "access."
 msgstr ""
 
 #. translators: %s - URL link
-#: public/class-invoiceboo-public.php:258
+#: public/class-invoiceboo-public.php:259
 #, php-format
 msgid "Please open %sWooCommerce Orders%s page to download your Invoice."
 msgstr ""
 
-#: public/class-invoiceboo-public.php:278
+#: public/class-invoiceboo-public.php:279
 msgid "Download"
 msgstr ""
 
-#: public/class-invoiceboo-public.php:282
+#: public/class-invoiceboo-public.php:283
 msgid "Close"
 msgstr ""
 
-#: public/class-invoiceboo-public.php:285 templates/invoiceboo-sunrise.php:37
+#: public/class-invoiceboo-public.php:286 templates/invoiceboo-sunrise.php:37
 #: templates/invoiceboo-sunrise.php:40
 msgid "Billed to"
 msgstr ""
 
-#: public/class-invoiceboo-public.php:286
+#: public/class-invoiceboo-public.php:287
 msgid "Please enter your business details and save your changes."
 msgstr ""
 
-#: public/class-invoiceboo-public.php:366
-#: public/class-invoiceboo-public.php:403
+#: public/class-invoiceboo-public.php:350 templates/invoiceboo-sunrise.php:54
+msgid "Credit Note"
+msgstr ""
+
+#: public/class-invoiceboo-public.php:378
+#: public/class-invoiceboo-public.php:423
 msgid "Download Invoice"
 msgstr ""
 
 #. translators: %s - URL link
-#: public/class-invoiceboo-public.php:406
+#: public/class-invoiceboo-public.php:426
 #, php-format
 msgid "Please add your business details and %sDownload Invoice%s here."
 msgstr ""
 
-#: public/class-invoiceboo-public.php:410
+#: public/class-invoiceboo-public.php:430
 msgid "DOWNLOAD INVOICE"
 msgstr ""
 
-#: public/class-invoiceboo-public.php:411
+#: public/class-invoiceboo-public.php:431
 msgid "Please add your business details and Download Invoice here: "
 msgstr ""
 
@@ -222,8 +230,12 @@ msgstr ""
 msgid "Invoice Nr."
 msgstr ""
 
-#: templates/invoiceboo-sunrise.php:55
+#: templates/invoiceboo-sunrise.php:59
 msgid "Date"
+msgstr ""
+
+#: templates/invoiceboo-sunrise.php:63
+msgid "Payment method"
 msgstr ""
 
 #. Plugin Name of the plugin/theme
