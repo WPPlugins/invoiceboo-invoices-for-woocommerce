@@ -11,7 +11,7 @@
  * @subpackage InvoiceBoo/admin
  * @author     InvoiceBoo <hello@invoiceboo.com>
  */
-class InvoiceBoo_Admin {
+class InvoiceBoo_Admin{
 
 	/**
 	 * The ID of this plugin.
@@ -1158,6 +1158,7 @@ class InvoiceBoo_Admin {
 			$tax_refunded = $order->get_total_tax_refunded();
 			$shipping_refunded = $order->get_total_shipping_refunded();
 			$subtotal_refunded = $total_refunded - $tax_refunded - $shipping_refunded;
+			$discount = wc_price( $order->get_total_discount(), array( 'currency' => $currency ) );
 
 			if( $total_refunded && $type == 'refunded' ){
 				$subtotal = '<del>' . $subtotal . '</del> ' . wc_price( $order->get_subtotal() - $subtotal_refunded, array( 'currency' => $currency ) );
@@ -1177,6 +1178,10 @@ class InvoiceBoo_Admin {
 				'subtotal' => array(
 					'label' => __( 'Subtotal:', 'invoiceboo-invoices-for-woocommerce' ),
 					'value' => $subtotal
+				),
+				'discount' => array(
+					'label' => __( 'Discount:', 'invoiceboo-invoices-for-woocommerce' ),
+					'value' => '-' . $discount
 				),
 				'shipping' => array(
 					'label' => __( 'Shipping:', 'invoiceboo-invoices-for-woocommerce' ),

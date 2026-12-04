@@ -3,9 +3,9 @@ Contributors: streamlinestar, nauriskolats
 Donate link: https://www.invoiceboo.com/
 Tags: invoice, woocommerce invoices, woocommerce, pdf, download
 Requires at least: 4.0
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.3
+Stable tag: 1.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -116,6 +116,9 @@ Filters
 6. WooCommerce Thank you page with Download Invoice button
 
 == Changelog ==
+
+= 1.4 =
+* Added discount information to invoices and credit notes
 
 = 1.3 =
 * Added automatic Credit Note generation for refunded orders
